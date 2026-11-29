@@ -170,8 +170,80 @@ async function generateAIQuiz(doc,mode,difficulty,n){
  if(useLocal){const status=$('#local-ai-status');if(status)status.textContent='A IA local está a analisar o documento. Isto pode demorar no telemóvel…';output=await callDeviceAI(instruction,system);}
  else {const endpoint=(cfg.endpoint||'https://api.openai.com/v1').replace(/\/$/,'');if(!cfg.apiKey)throw new Error('Configura e guarda uma chave API, ou descarrega o modelo e ativa IA local.');const res=await fetch(endpoint+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:instruction}],response_format:{type:'json_object'},temperature:0.25,max_tokens:1800})});if(!res.ok){let msg='';try{msg=(await res.json()).error?.message||''}catch{}throw new Error(msg||`Erro da API (${res.status}).`)}const data=await res.json();output=data.choices?.[0]?.message?.content||'';}
  if(!output)throw new Error('O modelo devolveu uma resposta vazia.');
- output=output.replace(/<think>[\s\S]*?<\/think>/gi,'').trim();let parsed;try{parsed=JSON.parse(output)}catch{const clean=output.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');try{parsed=JSON.parse(clean)}catch{const match=clean.match(/\{[\s\S]*\}/);if(!match)throw new Error('A resposta do modelo não veio em JSON válido.');parsed=JSON.parse(match[0])}}
- let questions=(parsed.questions||[]).map(q=>({type:String(q.type||mode).toLowerCase(),prompt:String(q.prompt||''),answer:String(q.answer||''),options:Array.isArray(q.options)?q.options.map(String):[],context:String(q.context||''),source:String(q.source||''),explanation:String(q.explanation||'')})).filter(q=>q.prompt&&q.answer);
+
+function extractJSON(text){
+  text=String(text||'')
+    .replace(/<think>[\s\S]*?<\/think>/gi,'')
+    .replace(/```(?:json)?/gi,'')
+    .trim();
+
+  // Tenta encontrar o objeto JSON mesmo que a IA acrescente texto.
+  const start=text.indexOf('{');
+  if(start<0)throw new Error('Não foi encontrado nenhum objeto JSON na resposta.');
+
+  let depth=0,inString=false,escaped=false,end=-1;
+  for(let i=start;i<text.length;i++){
+    const c=text[i];
+    if(inString){
+      if(escaped)escaped=false;
+      else if(c==='\\')escaped=true;
+      else if(c==='"')inString=false;
+      continue;
+    }
+    if(c==='"'){inString=true;continue;}
+    if(c==='{')depth++;
+    if(c==='}'){
+      depth--;
+      if(depth===0){end=i+1;break;}
+    }
+  }
+
+  if(end<0)throw new Error('O JSON veio incompleto ou foi cortado pela IA.');
+  return text.slice(start,end);
+}
+
+function repairJSON(text){
+  let s=extractJSON(text);
+
+  // Reparações seguras e comuns
+  const repairs=[
+    // vírgulas finais antes de fechar objetos ou listas
+    [/,(\s*[}\]])/g,'$1'],
+    // falta de vírgula entre objetos consecutivos
+    [/}\s*{/g,'},{'],
+    // falta de vírgula entre objeto e lista
+    [/}\s*\[/g,', ['],
+    // falta de vírgula entre lista e objeto
+    [/]\s*{/g,'],{'],
+    // falta de vírgula entre propriedades (ex.: "prompt":"...""answer":"...")
+    [/("(?:[^"\\]|\\.)*")\s*("(?:[^"\\]|\\.)*"\s*:)/g,'$1,$2']
+  ];
+
+  for(let attempt=0;attempt<5;attempt++){
+    try{return JSON.parse(s)}catch(e){
+      let changed=false;
+      for(const [re,replacement] of repairs){
+        const next=s.replace(re,replacement);
+        if(next!==s){s=next;changed=true}
+      }
+      if(!changed)break;
+    }
+  }
+
+  // Última tentativa: remove texto residual e vírgulas finais.
+  s=s.replace(/,\s*([}\]])/g,'$1');
+  return JSON.parse(s);
+}
+
+let parsed;
+try{
+  parsed=repairJSON(output);
+  if(!parsed||!Array.isArray(parsed.questions)){
+    throw new Error('O JSON não contém uma lista de perguntas válida.');
+  }
+}catch(e){
+  throw new Error('A resposta da IA veio mal formatada e não foi possível recuperá-la: '+e.message);
+}
  if(mode!=='mix')questions=questions.map(q=>({...q,type:mode}));
  const norm=s=>(s||'').trim().toLocaleLowerCase('pt-PT');
  if(mode==='mc')questions=questions.filter(q=>q.options.length>=3&&q.options.some(o=>norm(o)===norm(q.answer))).map(q=>({...q,answer:q.options.find(o=>norm(o)===norm(q.answer))}));
