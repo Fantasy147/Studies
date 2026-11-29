@@ -1,1 +1,1 @@
-# Studies
+# StudyApp
