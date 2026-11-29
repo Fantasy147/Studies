@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#52634e"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="StudyForge — estudo offline a partir dos teus documentos">
+<link rel="stylesheet" href="style.css">
+<title>StudyForge</title>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+<div class="brand"><div class="brand-mark">S</div><div><strong>StudyForge</strong><small>estudo ao teu ritmo</small></div></div>
+<nav><button class="nav active" data-view="home">⌂ <span>Início</span></button><button class="nav" data-view="library">▤ <span>Biblioteca</span></button><button class="nav" data-view="practice">✎ <span>Exercícios</span></button><button class="nav" data-view="progress">◷ <span>Progresso</span></button></nav>
+<div class="sidebar-bottom"><span class="offline-dot"></span> Pronto para offline <small>Os teus dados ficam neste dispositivo.</small></div>
+</aside>
+<main>
+<header class="topbar"><div><span class="eyebrow">ESPAÇO DE ESTUDO</span><h1 id="page-title">Olá! Vamos aprender.</h1></div><div class="date-pill" id="today"></div></header>
+<section class="view visible" id="home-view">
+<div class="hero"><div class="hero-copy"><span class="eyebrow light">PEQUENOS PASSOS, GRANDES IDEIAS</span><h2>Transforma as tuas<br>notas em conhecimento.</h2><p>Importa os teus materiais e cria sessões de estudo à tua maneira.</p><button class="button primary" data-goto="library">＋ Adicionar documento</button></div><div class="hero-art" aria-hidden="true"><div class="book book1"></div><div class="book book2"></div><div class="spark">✦</div><div class="plant">❧</div></div></div>
+<div class="stats"><article><span class="stat-icon">▤</span><div><b id="doc-count">0</b><small>Documentos</small></div></article><article><span class="stat-icon">✎</span><div><b id="quiz-count">0</b><small>Exercícios criados</small></div></article><article><span class="stat-icon">◷</span><div><b id="attempt-count">0</b><small>Sessões concluídas</small></div></article></div>
+<div class="section-heading"><div><span class="eyebrow">O TEU MATERIAL</span><h2>Documentos recentes</h2></div><button class="text-button" data-goto="library">Ver biblioteca →</button></div><div id="recent-docs" class="document-grid"></div>
+<div class="tip"><span class="tip-icon">✦</span><div><b>Um conselho de estudo</b><p>Alterna entre ler, tentar recordar sem consultar e verificar as tuas respostas. A recordação ativa ajuda a consolidar o que aprendeste.</p></div></div>
+</section>
+<section class="view" id="library-view"><div class="section-heading"><div><span class="eyebrow">COLEÇÃO</span><h2>A tua biblioteca</h2><p>Importa PDFs, Word, Markdown ou TXT para ler e criar atividades offline.</p></div><label class="button primary upload-btn">＋ Importar ficheiro<input id="file-input" type="file" accept=".txt,.md,.pdf,.docx" hidden></label></div><div class="notice"><b>Importação offline:</b> aceita TXT, Markdown, PDF e Word (.docx). PDFs com texto selecionável são extraídos offline. PDFs digitalizados como imagem não têm OCR nesta versão. A leitura é apresentada em partes de texto, não como imagem fiel das páginas. Os ficheiros não são enviados para servidores.</div><div id="all-docs" class="document-grid"></div></section>
+<section class="view" id="practice-view"><div class="section-heading"><div><span class="eyebrow">TREINO</span><h2>Os teus exercícios</h2><p>Cria um conjunto de perguntas a partir dos textos importados.</p></div></div><div id="practice-content" class="practice-panel"><div class="empty-state"><div class="empty-icon">✎</div><h3>Ainda não há exercícios</h3><p>Importa um PDF, Word ou texto na Biblioteca e gera o teu primeiro conjunto.</p></div></div></section>
+<section class="view" id="progress-view"><div class="section-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>O teu progresso</h2><p>Um registo simples das sessões feitas neste dispositivo.</p></div></div><div class="stats progress-stats"><article><span class="stat-icon">✦</span><div><b id="p-quizzes">0</b><small>Conjuntos concluídos</small></div></article><article><span class="stat-icon">✓</span><div><b id="p-correct">0</b><small>Respostas corretas</small></div></article><article><span class="stat-icon">%</span><div><b id="p-average">—</b><small>Média de acerto</small></div></article></div><div id="review-dashboard"></div><div class="tip"><span class="tip-icon">♡</span><div><b>O progresso é teu</b><p>Os resultados ficam guardados localmente e não são sincronizados entre dispositivos nesta versão.</p></div></div></section>
+<footer>StudyForge <span>•</span> V11 · IA Local Leve</footer>
+</main></div><div id="toast" role="status"></div>
+<script src="app.js"></script>
+<script src="./document-reader.js"></script>
+</body></html>
